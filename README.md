@@ -1,33 +1,93 @@
 # LifeTrack Execution Management Service
 
-EMS V1 is an independently deployable Spring Boot service for user-owned Action Plans (intention) and Action Entries (recorded execution). It uses Java 25, PostgreSQL, Flyway, Keycloak JWT resource-server security, JPA auditing, and SpringDoc.
+The Execution Management Service (EMS) gives a person a clear record of the gap between **what they intended to do** and **what they say actually happened**. Its V1 purpose is to make day-to-day execution visible: capture an intention, record an outcome, and keep both facts available for later review.
+
+This service focuses on the execution layer of life. It can represent a small concrete intention such as taking a walk or studying, as well as an intention to avoid a behavior. It does not decide a person's goals or why those goals matter. It provides a standalone place to express and record execution without requiring a goal, habit, health, or project system.
+
+## Why this service exists
+
+Knowing what matters does not guarantee that the related actions happen. Important actions can be postponed or forgotten; an intended action may never take place; a behavior someone meant to avoid may continue. If intention and reality are not recorded separately, it is difficult to see that gap clearly.
+
+EMS is intended to provide that simple bridge:
+
+```text
+What I intend to do or avoid
+             ↓
+       Action Plan
+             ↓
+What I record as having happened
+             ↓
+       Action Entry
+```
+
+The service is domain-agnostic. A walk can matter to health, a goal, or a personal routine, but V1 only needs to represent the execution itself. This keeps the service independently useful and leaves room for other systems to provide context later.
+
+## The V1 model
+
+V1 has two distinct records:
+
+| Record | What it represents | V1 types |
+|---|---|---|
+| **Action Plan** | An intention and its relevant execution time or window | `DO` or `AVOID` |
+| **Action Entry** | A reported action or outcome at a particular time | `DID` or `AVOIDED` |
+
+For example, a user can create an Action Plan to **avoid smoking today**. If they later record that they avoided smoking, that becomes an Action Entry with type `AVOIDED`. For an intended walk, the plan might be `DO`, with a later `DID` entry recording the walk.
+
+An Action Plan and an Action Entry are related, but one does not turn into the other. A plan keeps the original intention; an entry keeps the record of what happened. Entries may be linked to a plan, but they can also be recorded on their own when something happened without being planned. One plan can be associated with multiple entries. Creating or editing an entry does not automatically change the plan's status.
+
+Plans begin as `ACTIVE`. A user can explicitly move an active plan to `COMPLETED`, `MISSED`, or `CANCELLED`. These statuses describe the plan's lifecycle; `DID` and `AVOIDED` describe the kind of recorded entry. V1 does not automatically decide whether an entry fulfills a plan or mark plans missed when their time window passes.
+
+## What V1 includes
+
+- Create, view, update, list, and delete Action Plans and Action Entries.
+- Filter and paginate each user's records.
+- Optionally associate an entry with a plan owned by the same user.
+- Preserve separate intention and execution histories.
+- Protect records by user ownership and prevent stale updates with a version check.
+
+V1 is the execution core, not a full productivity or life-management platform. It does not include recurring scheduling, goal or habit management, purpose modeling, behavioral analysis, automatic plan matching, or integrations with external systems. Purpose and broader context remain possible future extensions; they are not implemented V1 concepts.
+
+## API overview
+
+Business endpoints are under `/api/v1`:
+
+| Resource | Main operations |
+|---|---|
+| `/action-plans` | Create and list plans; get, update, change status, or delete a plan by ID |
+| `/action-entries` | Create and list entries; get, update, or delete an entry by ID |
+
+Lists support pagination and documented filters. Updates and status changes require the current `version`. The authenticated user's UUID is used as the owner; callers do not provide an owner ID. See Swagger UI for request and response details.
 
 ## Run locally
 
-Copy `.env.example` to `.env`, then run `docker compose up --build`. The service listens on port 8080; Swagger UI is at `/swagger-ui.html` and health is at `/actuator/health`. Local credentials and anonymous mode are for development only. Production requires PostgreSQL settings plus `OAUTH2_ISSUER_URI` and `OAUTH2_AUDIENCES`; set the `prod` profile and inject secrets through the deployment secret provider.
+With Docker Compose, start the service and PostgreSQL:
 
-For a Maven run, start PostgreSQL and use `./mvnw spring-boot:run` (PowerShell: `./mvnw.cmd spring-boot:run`). The V1 Flyway migration is `src/main/resources/db/migration/V1__create_execution_domain.sql`.
+```powershell
+Copy-Item .env.example .env
+docker compose up --build
+```
 
-## API
+The API listens on port `8080`. Swagger UI is at [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html), and the health endpoint is [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health).
 
-All business endpoints use `/api/v1`. User ownership is derived from the authenticated JWT `sub`, which must be a UUID as specified by the domain model. Records are always queried by both ID and owner. IDs, owner fields, and audit fields are not accepted in request bodies. Updates require the response `version` to prevent stale writes.
+To run the application with Maven while keeping PostgreSQL in Compose:
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/api/v1/action-plans` | Create an ACTIVE plan |
-| GET | `/api/v1/action-plans/{id}` | Read an owned plan |
-| GET | `/api/v1/action-plans` | Paginated list; optional `status`, `intentionType`, `q`, `page`, `size`, `sort`, `direction` |
-| PUT | `/api/v1/action-plans/{id}` | Update plan details with `version` |
-| PATCH | `/api/v1/action-plans/{id}/status` | Move ACTIVE plan to COMPLETED, MISSED, or CANCELLED |
-| DELETE | `/api/v1/action-plans/{id}` | Delete plan; linked entries remain unlinked |
-| POST | `/api/v1/action-entries` | Create an entry with optional `actionPlanId` |
-| GET | `/api/v1/action-entries/{id}` | Read an owned entry |
-| GET | `/api/v1/action-entries` | Paginated list; optional `actionType`, `q`, `page`, `size`, `sort`, `direction` |
-| PUT | `/api/v1/action-entries/{id}` | Update entry with `version` |
-| DELETE | `/api/v1/action-entries/{id}` | Delete entry |
+```powershell
+docker compose up -d postgres
+$env:APP_PROFILE = "local"
+.\mvnw.cmd spring-boot:run
+```
 
-Successful creates return 201, reads and updates return 200, deletes return 204. Errors use the base RFC 9457-style `application/problem+json` contract. A missing or foreign-owned ID returns 404. No Action Entry creation or update changes its plan lifecycle automatically.
+Local configuration is for development. User-owned operations require an authenticated UUID subject. Configure `OAUTH2_ISSUER_URI` and `OAUTH2_AUDIENCES` and provide a valid bearer token when using an identity provider. Production requires PostgreSQL, JWT issuer and audience settings, and deployment-managed secrets. The database schema is managed by Flyway migrations in `src/main/resources/db/migration`.
 
-## Verification
+## Implementation at a glance
 
-Run `./mvnw --batch-mode verify`. PostgreSQL migration, ownership, relation, and auditing tests use Testcontainers and are skipped when Docker is unavailable. `docker compose up --build` validates the local image and database startup path when Docker is available. Production deployment still needs a configured Keycloak client with an EMS audience and a UUID subject, deployment-managed secrets, and environment-specific readiness/migration policy.
+EMS is a Java 25 / Spring Boot service using PostgreSQL, Spring Data JPA, Flyway, and OAuth2 JWT resource-server support. It owns its records and database. The REST API is the boundary for clients; V1 does not include a frontend or cross-service database access.
+
+## Domain documentation
+
+The domain specifications provide the fuller rationale and design decisions:
+
+- [Phase 0: Conceptual specification](docs/domain/Execution_Management_System_V1_Phase_0_Conceptual_Specification.md) — why the system exists and its longer-term direction.
+- [Phase 1: Detailed domain specification](docs/domain/Execution_Management_System_V1_Phase_1_Detailed_Domain_Specification.md) — V1 concepts, rules, and lifecycle.
+- [Phase 2: Database design](docs/domain/Execution_Management_System_V1_Phase_2_Database_Design_Specification.md) — tables, constraints, relationships, and indexes.
+- [Phase 3: Entity design](docs/domain/Execution_Management_System_V1_Phase_3_Entity_Design_Specification.md) — Java and JPA entity model.
