@@ -13,9 +13,9 @@ import io.swagger.v3.oas.annotations.info.Info;
 @Configuration
 @OpenAPIDefinition(
         info = @Info(
-                title = "MS Base",
-                version = "1.0",
-                description = "REST API"
+                title = "LifeTrack Execution Management Service",
+                version = "1.0.0",
+                description = "Versioned APIs for Action Plans and Action Entries"
         )
 )
 public class OpenApiConfig {

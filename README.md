@@ -1,29 +1,33 @@
-# MS Base
+# LifeTrack Execution Management Service
 
-MS Base is a Spring Boot 4 / Java 25 service template for independently deployable LifeTrack services. It provides shared security, identity, persistence metadata, error handling, pagination/filter helpers, OpenAPI, PostgreSQL configuration, and local container setup. It contains no EMS/GMS business logic or schema. Each derived service owns its domain and PostgreSQL database.
+EMS V1 is an independently deployable Spring Boot service for user-owned Action Plans (intention) and Action Entries (recorded execution). It uses Java 25, PostgreSQL, Flyway, Keycloak JWT resource-server security, JPA auditing, and SpringDoc.
 
-## Start locally
+## Run locally
 
-Copy `.env.example` to `.env`, then run `docker compose up --build`. Compose starts PostgreSQL 17 and the app with the explicit `local` profile. Local sample credentials are for development only. To run from Maven, start PostgreSQL on localhost and run `./mvnw spring-boot:run` (PowerShell: `./mvnw.cmd spring-boot:run`); scripts in `scripts/` load local `.env` values. Open `http://localhost:8080/swagger-ui.html` and `http://localhost:8080/actuator/health`.
+Copy `.env.example` to `.env`, then run `docker compose up --build`. The service listens on port 8080; Swagger UI is at `/swagger-ui.html` and health is at `/actuator/health`. Local credentials and anonymous mode are for development only. Production requires PostgreSQL settings plus `OAUTH2_ISSUER_URI` and `OAUTH2_AUDIENCES`; set the `prod` profile and inject secrets through the deployment secret provider.
 
-The default profile is `prod`. Production requires `DB_HOST`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `OAUTH2_ISSUER_URI`, and `OAUTH2_AUDIENCES`; schema policy is Hibernate validation. `OAUTH2_JWK_SET_URI` can be set when issuer metadata discovery is not suitable. Inject production secrets through the deployment secret manager. `.env` is only a local convenience file.
+For a Maven run, start PostgreSQL and use `./mvnw spring-boot:run` (PowerShell: `./mvnw.cmd spring-boot:run`). The V1 Flyway migration is `src/main/resources/db/migration/V1__create_execution_domain.sql`.
 
-## Security and identity
+## API
 
-The API is a stateless OAuth2 resource server. Tokens must have a valid signature, exact issuer, valid timestamps, and at least one configured audience. JWT `sub` is the canonical user ID. `CurrentUserProvider` exposes identity and mapped authorities. `KEYCLOAK_CLIENT_ID` enables `resource_access.<client-id>.roles` mapping; realm roles map to `ROLE_*`, client roles to `ROLE_<client-id>_*`, and scopes to `SCOPE_*`. Each service defines its own authorization rules. For user-owned data, derive the owner from the provider and include it in repository predicates; do not trust request-supplied owner IDs.
+All business endpoints use `/api/v1`. User ownership is derived from the authenticated JWT `sub`, which must be a UUID as specified by the domain model. Records are always queried by both ID and owner. IDs, owner fields, and audit fields are not accepted in request bodies. Updates require the response `version` to prevent stale writes.
 
-When the issuer is unset, anonymous requests are allowed only with `local` or `test`; other profiles fail closed. CORS is explicit and credential-free. CSRF is disabled under the bearer-header-only model. Errors, including security 401/403, use `application/problem+json` with stable codes, request ID, safe message, and validation fields where applicable.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/v1/action-plans` | Create an ACTIVE plan |
+| GET | `/api/v1/action-plans/{id}` | Read an owned plan |
+| GET | `/api/v1/action-plans` | Paginated list; optional `status`, `intentionType`, `q`, `page`, `size`, `sort`, `direction` |
+| PUT | `/api/v1/action-plans/{id}` | Update plan details with `version` |
+| PATCH | `/api/v1/action-plans/{id}/status` | Move ACTIVE plan to COMPLETED, MISSED, or CANCELLED |
+| DELETE | `/api/v1/action-plans/{id}` | Delete plan; linked entries remain unlinked |
+| POST | `/api/v1/action-entries` | Create an entry with optional `actionPlanId` |
+| GET | `/api/v1/action-entries/{id}` | Read an owned entry |
+| GET | `/api/v1/action-entries` | Paginated list; optional `actionType`, `q`, `page`, `size`, `sort`, `direction` |
+| PUT | `/api/v1/action-entries/{id}` | Update entry with `version` |
+| DELETE | `/api/v1/action-entries/{id}` | Delete entry |
 
-## Persistence and APIs
+Successful creates return 201, reads and updates return 200, deletes return 204. Errors use the base RFC 9457-style `application/problem+json` contract. A missing or foreign-owned ID returns 404. No Action Entry creation or update changes its plan lifecycle automatically.
 
-PostgreSQL is the only configured database. Add service migrations at `src/main/resources/db/migration` using `V<number>__description.sql`; do not edit released migrations. Production uses Flyway and Hibernate `validate`. `BaseEntity` supplies UUID ID, UTC `Instant` metadata, system/user actor auditing, and optimistic locking. Status, soft delete, historical audit, and business lifecycle data remain service-specific.
+## Verification
 
-Use `/api/v1/...`, conventional REST success responses, endpoint-specific filter/sort allowlists, and `PageResponse` for pages. Page size is capped at 100 and deep offsets are rejected. Dynamic filtering enforces field allowlists, type checks, limits, and literal LIKE behavior. See `docs/` for the specific contracts.
-
-## Verification and container
-
-Run `./mvnw --batch-mode verify`. CI uses Java 25, Maven caching, `verify`, and dependency review on pull requests. PostgreSQL integration tests use Testcontainers and report skipped when Docker is unavailable. The multi-stage image runs as UID 10001, uses a read-only filesystem in Compose, and has graceful shutdown and health endpoints. Compose is local development only; deployment must supply secrets and configure the target platform's migration and probe policies.
-
-## Create a service
-
-Follow [docs/SERVICE_CREATION_GUIDE.md](docs/SERVICE_CREATION_GUIDE.md) to rename the coordinates/package, configure Keycloak and PostgreSQL, add service-owned migrations and feature packages, enforce resource ownership, add tests, and build/deploy. Review all guides under `docs/`; they describe the implemented base and call out deployment validation still required.
+Run `./mvnw --batch-mode verify`. PostgreSQL migration, ownership, relation, and auditing tests use Testcontainers and are skipped when Docker is unavailable. `docker compose up --build` validates the local image and database startup path when Docker is available. Production deployment still needs a configured Keycloak client with an EMS audience and a UUID subject, deployment-managed secrets, and environment-specific readiness/migration policy.

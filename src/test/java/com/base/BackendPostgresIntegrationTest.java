@@ -4,6 +4,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
+import jakarta.persistence.EntityManager;
+import com.base.actionplan.domain.*;
+import com.base.actionplan.persistence.*;
+import java.time.Instant;
+import java.util.UUID;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -30,6 +36,9 @@ class BackendPostgresIntegrationTest {
     }
 
     @Autowired JdbcTemplate jdbcTemplate;
+    @Autowired ActionPlanRepository plans;
+    @Autowired ActionEntryRepository entries;
+    @Autowired EntityManager entityManager;
 
     @Test
     void startsAgainstPostgresAndFlywayIsAvailable() {
@@ -37,5 +46,24 @@ class BackendPostgresIntegrationTest {
         assertThat(jdbcTemplate.queryForObject(
                 "select count(*) from information_schema.tables where table_name = 'flyway_schema_history'", Integer.class))
                 .isEqualTo(1);
+    }
+
+    @Test
+    @Transactional
+    void persistsOwnedEntitiesAuditsAndKeepsEntriesWhenPlanIsDeleted() {
+        UUID owner = UUID.randomUUID();
+        Instant now = Instant.parse("2026-03-01T12:00:00Z");
+        ActionPlan plan = plans.saveAndFlush(new ActionPlan(owner,"Run",ActionPlanIntentionType.DO,now,null,null));
+        ActionEntry linked = entries.saveAndFlush(new ActionEntry(owner,plan,"Ran",ActionEntryActionType.DID,now,null));
+        ActionEntry independent = entries.saveAndFlush(new ActionEntry(owner,null,"Unexpected walk",ActionEntryActionType.DID,now,null));
+        assertThat(plan.getCreatedAt()).isNotNull();
+        assertThat(plan.getCreatedBy()).isEqualTo("system");
+        assertThat(plans.findByIdAndUserId(plan.getId(),UUID.randomUUID())).isEmpty();
+        assertThat(entries.findByIdAndUserId(independent.getId(),UUID.randomUUID())).isEmpty();
+        assertThat(linked.getActionPlan().getId()).isEqualTo(plan.getId());
+        plans.delete(plan);
+        plans.flush();
+        entityManager.clear();
+        assertThat(entries.findByIdAndUserId(linked.getId(),owner).orElseThrow().getActionPlan()).isNull();
     }
 }
