@@ -1,7 +1,7 @@
 package com.base.repository;
 
 import com.base.entity.ActionEntry;
-import com.base.entity.ActionEntryActionType;
+import com.base.enums.ActionEntryActionType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

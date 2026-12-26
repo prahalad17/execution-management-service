@@ -1,9 +1,9 @@
 package com.base;
 
 import com.base.entity.ActionEntry;
-import com.base.entity.ActionEntryActionType;
+import com.base.enums.ActionEntryActionType;
 import com.base.entity.ActionPlan;
-import com.base.entity.ActionPlanIntentionType;
+import com.base.enums.ActionPlanIntentionType;
 import com.base.repository.ActionEntryRepository;
 import com.base.repository.ActionPlanRepository;
 import jakarta.persistence.EntityManager;

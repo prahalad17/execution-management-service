@@ -1,6 +1,8 @@
 package com.base.dto.response;
 
 import com.base.entity.*;
+import com.base.enums.ActionEntryActionType;
+
 import java.time.Instant;
 import java.util.UUID;
 

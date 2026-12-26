@@ -1,5 +1,8 @@
 package com.base.entity;
 
+import com.base.enums.ActionEntryActionType;
+import com.base.enums.ActionPlanIntentionType;
+import com.base.enums.ActionPlanStatus;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -13,9 +16,9 @@ class ActionPlanDomainTest {
     @Test
     void startsActiveAndAllowsOnlyOneTerminalTransition() {
         ActionPlan p = new ActionPlan(user, "Study Java", ActionPlanIntentionType.DO, Instant.parse("2026-01-01T00:00:00Z"), null, null);
-        assertThat(p.getStatus()).isEqualTo(ActionPlanStatus.ACTIVE);
+        assertThat(p.getActionPlanStatus()).isEqualTo(ActionPlanStatus.ACTIVE);
         p.transitionTo(ActionPlanStatus.COMPLETED);
-        assertThat(p.getStatus()).isEqualTo(ActionPlanStatus.COMPLETED);
+        assertThat(p.getActionPlanStatus()).isEqualTo(ActionPlanStatus.COMPLETED);
         assertThatIllegalStateException().isThrownBy(() -> p.transitionTo(ActionPlanStatus.CANCELLED));
     }
 

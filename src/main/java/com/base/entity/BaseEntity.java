@@ -1,5 +1,6 @@
 package com.base.entity;
 
+import com.base.enums.RecordStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import org.springframework.data.annotation.CreatedBy;
@@ -39,5 +40,23 @@ public abstract class BaseEntity {
     @LastModifiedBy
     @Column(length = 255)
     private String updatedBy;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private RecordStatus recordStatus = RecordStatus.ACTIVE;
+
+    /* -------- lifecycle methods -------- */
+
+    public void deactivate() {
+        this.recordStatus = RecordStatus.INACTIVE;
+    }
+
+    public void activate() {
+        this.recordStatus = RecordStatus.ACTIVE;
+    }
+
+    public boolean isActive() {
+        return this.recordStatus == RecordStatus.ACTIVE;
+    }
 
 }

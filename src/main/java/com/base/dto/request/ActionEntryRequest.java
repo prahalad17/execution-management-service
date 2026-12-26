@@ -1,6 +1,6 @@
 package com.base.dto.request;
 
-import com.base.entity.ActionEntryActionType;
+import com.base.enums.ActionEntryActionType;
 import jakarta.validation.constraints.*;
 import java.time.Instant;
 import java.util.UUID;

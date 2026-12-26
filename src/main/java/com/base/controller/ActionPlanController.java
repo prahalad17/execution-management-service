@@ -1,7 +1,8 @@
 package com.base.controller;
 
+import com.base.enums.ActionPlanIntentionType;
+import com.base.enums.ActionPlanStatus;
 import com.base.service.ActionPlanService;
-import com.base.entity.*;
 import com.base.dto.request.*;
 import com.base.dto.response.*;
 import com.base.util.ApiPageable;
@@ -25,15 +26,15 @@ public class ActionPlanController {
     @GetMapping("/{id}") @Operation(summary="Get an owned Action Plan")
     public ActionPlanResponse get(@PathVariable UUID id) { return service.get(id); }
     @GetMapping @Operation(summary="List and filter owned Action Plans")
-    public PageResponse<ActionPlanResponse> list(@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size,
-      @RequestParam(defaultValue="executionStartAt") String sort,@RequestParam(defaultValue="DESC") String direction,
-      @RequestParam(required=false) ActionPlanStatus status,@RequestParam(required=false) ActionPlanIntentionType intentionType,
-      @RequestParam(required=false) String q) {
-        return service.list(status,intentionType,q,ApiPageable.of(page,size,sort,direction,Set.of("executionStartAt","createdAt","updatedAt","status")));
+    public PageResponse<ActionPlanResponse> list(@RequestParam(defaultValue="0") int page, @RequestParam(defaultValue="20") int size,
+                                                 @RequestParam(defaultValue="executionStartAt") String sort, @RequestParam(defaultValue="DESC") String direction,
+                                                 @RequestParam(required=false) ActionPlanStatus status, @RequestParam(required=false) ActionPlanIntentionType intentionType,
+                                                 @RequestParam(required=false) String q) {
+        return service.list(status,intentionType,q,ApiPageable.of(page,size,sort,direction,Set.of("executionStartAt","createdAt","updatedAt","actionPlanStatus")));
     }
     @PutMapping("/{id}") @Operation(summary="Update an Action Plan")
     public ActionPlanResponse update(@PathVariable UUID id,@Valid @RequestBody ActionPlanRequest request) { return service.update(id,request); }
-    @PatchMapping("/{id}/status") @Operation(summary="Transition an active Action Plan to a terminal status")
+    @PatchMapping("/{id}/actionPlanStatus") @Operation(summary="Transition an active Action Plan to a terminal actionPlanStatus")
     public ActionPlanResponse changeStatus(@PathVariable UUID id,@Valid @RequestBody StatusChangeRequest request) { return service.changeStatus(id,request); }
     @DeleteMapping("/{id}") @Operation(summary="Delete an Action Plan; linked entries remain")
     public ResponseEntity<Void> delete(@PathVariable UUID id) { service.delete(id); return ResponseEntity.noContent().build(); }

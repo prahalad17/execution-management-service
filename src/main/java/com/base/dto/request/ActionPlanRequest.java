@@ -1,6 +1,6 @@
 package com.base.dto.request;
 
-import com.base.entity.*;
+import com.base.enums.ActionPlanIntentionType;
 import jakarta.validation.constraints.*;
 import java.time.Instant;
 

@@ -5,8 +5,8 @@ import com.base.dto.request.ActionPlanRequest;
 import com.base.dto.request.StatusChangeRequest;
 import com.base.dto.response.ActionPlanResponse;
 import com.base.dto.response.PageResponse;
-import com.base.entity.ActionPlanIntentionType;
-import com.base.entity.ActionPlanStatus;
+import com.base.enums.ActionPlanIntentionType;
+import com.base.enums.ActionPlanStatus;
 import org.springframework.data.domain.Pageable;
 
 import java.util.UUID;

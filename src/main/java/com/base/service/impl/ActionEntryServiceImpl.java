@@ -5,7 +5,7 @@ import com.base.dto.request.ActionEntryCreateRequest;
 import com.base.dto.request.ActionEntryRequest;
 import com.base.dto.response.ActionEntryResponse;
 import com.base.entity.ActionEntry;
-import com.base.entity.ActionEntryActionType;
+import com.base.enums.ActionEntryActionType;
 import com.base.entity.ActionPlan;
 import com.base.exception.BadRequestException;
 import com.base.exception.DataConflictException;

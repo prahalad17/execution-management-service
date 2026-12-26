@@ -1,8 +1,8 @@
 package com.base.repository;
 
 import com.base.entity.ActionPlan;
-import com.base.entity.ActionPlanIntentionType;
-import com.base.entity.ActionPlanStatus;
+import com.base.enums.ActionPlanIntentionType;
+import com.base.enums.ActionPlanStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

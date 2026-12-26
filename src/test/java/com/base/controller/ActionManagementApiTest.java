@@ -22,14 +22,14 @@ class ActionManagementApiTest {
         String owner=UUID.randomUUID().toString();
         String body="{\"description\":\"Study Java\",\"intentionType\":\"DO\",\"executionStartAt\":\"2026-01-01T10:00:00Z\"}";
         String created=mvc.perform(post("/api/v1/action-plans").with(user(owner)).contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("ACTIVE"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.actionPlanStatus").value("ACTIVE"))
                 .andExpect(jsonPath("$.userId").doesNotExist()).andReturn().getResponse().getContentAsString();
         String id=field(created,"id"); long version=Long.parseLong(field(created,"version"));
-        mvc.perform(get("/api/v1/action-plans").with(user(owner)).param("status","ACTIVE").param("page","0").param("size","10"))
+        mvc.perform(get("/api/v1/action-plans").with(user(owner)).param("actionPlanStatus","ACTIVE").param("page","0").param("size","10"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1));
-        mvc.perform(patch("/api/v1/action-plans/{id}/status",id).with(user(owner)).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"status\":\"COMPLETED\",\"version\":"+version+"}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("COMPLETED"));
+        mvc.perform(patch("/api/v1/action-plans/{id}/actionPlanStatus",id).with(user(owner)).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"actionPlanStatus\":\"COMPLETED\",\"version\":"+version+"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.actionPlanStatus").value("COMPLETED"));
     }
 
     @Test void recordsEntriesIndependentlyAndAgainstOwnedPlans() throws Exception {

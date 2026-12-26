@@ -4,7 +4,7 @@ import com.base.dto.request.ActionEntryCreateRequest;
 import com.base.dto.request.ActionEntryRequest;
 import com.base.dto.response.ActionEntryResponse;
 import com.base.dto.response.PageResponse;
-import com.base.entity.ActionEntryActionType;
+import com.base.enums.ActionEntryActionType;
 import com.base.service.ActionEntryService;
 import com.base.util.ApiPageable;
 import io.swagger.v3.oas.annotations.Operation;
