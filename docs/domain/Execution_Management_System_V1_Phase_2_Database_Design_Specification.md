@@ -6,38 +6,33 @@
 **Scope:** Execution Management System core\
 **Database:** PostgreSQL\
 **V1 Tables:** `action_plan`, `action_entry`\
-**Related Documents:** Phase 0 --- Conceptual Specification; Phase 1 ---
-Detailed Domain Specification
+**Related Documents:** Phase 0 --- Conceptual Specification; Phase 1 --- Detailed Domain Specification
 
 ------------------------------------------------------------------------
 
 # 1. Purpose
 
-This document defines the V1 persistence model for the Execution
-Management System.
+This document defines the V1 persistence model for the Execution Management System.
 
-Phase 0 establishes the conceptual foundation of the system, and Phase 1
-establishes the detailed V1 domain model.
+Phase 0 establishes the conceptual foundation of the system, and Phase 1 establishes the detailed V1 domain model.
 
-Phase 2 translates those finalized domain decisions into a concrete
-relational database design.
+Phase 2 translates those finalized domain decisions into a concrete relational database design.
 
 This document covers only database concerns:
 
--   database selection;
--   V1 tables;
--   columns and data types;
--   primary and foreign keys;
--   constraints;
--   indexes;
--   ownership representation;
--   temporal representation;
--   relationship behavior;
--   deletion behavior;
--   PostgreSQL DDL.
+- database selection;
+- V1 tables;
+- columns and data types;
+- primary and foreign keys;
+- constraints;
+- indexes;
+- ownership representation;
+- temporal representation;
+- relationship behavior;
+- deletion behavior;
+- PostgreSQL DDL.
 
-API design, JPA entities, service logic, UI design, and integration
-contracts are outside the scope of this phase.
+API design, JPA entities, service logic, UI design, and integration contracts are outside the scope of this phase.
 
 ------------------------------------------------------------------------
 
@@ -50,8 +45,7 @@ Action Plan  →  intention
 Action Entry →  recorded reality
 ```
 
-An Action Entry may be associated with an Action Plan, but an Action
-Entry can also exist independently.
+An Action Entry may be associated with an Action Plan, but an Action Entry can also exist independently.
 
 The V1 implementation supports:
 
@@ -80,8 +74,7 @@ CANCELLED
 
 Purpose remains a future concept and is not persisted in V1.
 
-Phase 2 must preserve these domain decisions rather than introduce new
-domain abstractions.
+Phase 2 must preserve these domain decisions rather than introduce new domain abstractions.
 
 ------------------------------------------------------------------------
 
@@ -93,20 +86,19 @@ domain abstractions.
 
 The V1 model is relational and requires:
 
--   primary keys;
--   foreign keys;
--   referential integrity;
--   transactions;
--   constraints;
--   indexes;
--   temporal data.
+- primary keys;
+- foreign keys;
+- referential integrity;
+- transactions;
+- constraints;
+- indexes;
+- temporal data.
 
-PostgreSQL provides these capabilities directly and provides a strong
-foundation for the broader ecosystem of management systems planned
-around the Execution Management System.
+PostgreSQL provides these capabilities directly and provides a strong foundation for the broader ecosystem of management
+systems planned around the Execution Management System.
 
-No advanced PostgreSQL-specific feature is required merely for V1. The
-design intentionally uses a simple relational model.
+No advanced PostgreSQL-specific feature is required merely for V1. The design intentionally uses a simple relational
+model.
 
 ------------------------------------------------------------------------
 
@@ -121,15 +113,15 @@ action_entry
 
 The following are intentionally outside this database design:
 
--   User Management tables;
--   Purpose;
--   Goal Management;
--   Habit Management;
--   Fitness Management;
--   Health Management;
--   Project Management;
--   recurrence/scheduling entities;
--   external-domain entities.
+- User Management tables;
+- Purpose;
+- Goal Management;
+- Habit Management;
+- Fitness Management;
+- Health Management;
+- Project Management;
+- recurrence/scheduling entities;
+- external-domain entities.
 
 ------------------------------------------------------------------------
 
@@ -149,12 +141,11 @@ as the identifier of the owning user.
 
 There is no local `users` table.
 
-There is no database-level foreign key to the User Management database
-because the user identity is owned outside this database boundary.
+There is no database-level foreign key to the User Management database because the user identity is owned outside this
+database boundary.
 
-The Execution Management system is responsible for storing and using the
-user identifier; the User Management system remains responsible for the
-user entity itself.
+The Execution Management system is responsible for storing and using the user identifier; the User Management system
+remains responsible for the user entity itself.
 
 ------------------------------------------------------------------------
 
@@ -177,45 +168,29 @@ Current lifecycle state?
 ## 6.2 Columns
 
   ------------------------------------------------------------------------------------------
-  Column                 PostgreSQL Type Nullability    Default               Description
+Column PostgreSQL Type Nullability Default Description
   ---------------------- --------------- -------------- --------------------- --------------
-  `id`                   `UUID`          NOT NULL       Generated             Primary
-                                                                              identifier
+`id`                   `UUID`          NOT NULL Generated Primary identifier
 
-  `user_id`              `UUID`          NOT NULL       ---                   Owner's
-                                                                              centralized
-                                                                              user
-                                                                              identifier
+`user_id`              `UUID`          NOT NULL --- Owner's centralized user identifier
 
-  `description`          `TEXT`          NOT NULL       ---                   What is
-                                                                              intended
+`description`          `TEXT`          NOT NULL --- What is intended
 
-  `intention_type`       `VARCHAR(20)`   NOT NULL       ---                   `DO` or
-                                                                              `AVOID`
+`intention_type`       `VARCHAR(20)`   NOT NULL ---                   `DO` or
+`AVOID`
 
-  `execution_start_at`   `TIMESTAMPTZ`   NOT NULL       ---                   Start of
-                                                                              intended
-                                                                              execution
-                                                                              context
+`execution_start_at`   `TIMESTAMPTZ`   NOT NULL --- Start of intended execution context
 
-  `execution_end_at`     `TIMESTAMPTZ`   NULL           `NULL`                End of
-                                                                              intended
-                                                                              execution
-                                                                              context when
-                                                                              applicable
+`execution_end_at`     `TIMESTAMPTZ`   NULL           `NULL`                End of intended execution context when
+applicable
 
-  `status`               `VARCHAR(20)`   NOT NULL       `ACTIVE`              Current Action
-                                                                              Plan lifecycle
-                                                                              state
+`status`               `VARCHAR(20)`   NOT NULL       `ACTIVE`              Current Action Plan lifecycle state
 
-  `remarks`              `TEXT`          NULL           `NULL`                Common/base
-                                                                              metadata
+`remarks`              `TEXT`          NULL           `NULL`                Common/base metadata
 
-  `created_at`           `TIMESTAMPTZ`   NOT NULL       `CURRENT_TIMESTAMP`   Creation
-                                                                              timestamp
+`created_at`           `TIMESTAMPTZ`   NOT NULL       `CURRENT_TIMESTAMP`   Creation timestamp
 
-  `updated_at`           `TIMESTAMPTZ`   NOT NULL       `CURRENT_TIMESTAMP`   Last update
-                                                                              timestamp
+`updated_at`           `TIMESTAMPTZ`   NOT NULL       `CURRENT_TIMESTAMP`   Last update timestamp
   ------------------------------------------------------------------------------------------
 
 ## 6.3 Intention Type
@@ -255,8 +230,7 @@ execution_start_at
 execution_end_at
 ```
 
-The end boundary is nullable because not every V1 plan necessarily
-requires an explicit end boundary.
+The end boundary is nullable because not every V1 plan necessarily requires an explicit end boundary.
 
 Examples:
 
@@ -270,8 +244,7 @@ or a broader execution context:
 2026-12-01 → 2026-12-31
 ```
 
-The database preserves the temporal boundaries without introducing
-recurrence or scheduling entities.
+The database preserves the temporal boundaries without introducing recurrence or scheduling entities.
 
 Constraint:
 
@@ -301,32 +274,25 @@ Which Action Plan, if any, does it relate to?
 ## 7.2 Columns
 
   -------------------------------------------------------------------------------------------
-  Column             PostgreSQL Type Nullability    Default               Description
+Column PostgreSQL Type Nullability Default Description
   ------------------ --------------- -------------- --------------------- -------------------
-  `id`               `UUID`          NOT NULL       Generated             Primary identifier
+`id`               `UUID`          NOT NULL Generated Primary identifier
 
-  `user_id`          `UUID`          NOT NULL       ---                   Owner's centralized
-                                                                          user identifier
+`user_id`          `UUID`          NOT NULL --- Owner's centralized user identifier
 
-  `action_plan_id`   `UUID`          NULL           `NULL`                Optional associated
-                                                                          Action Plan
+`action_plan_id`   `UUID`          NULL           `NULL`                Optional associated Action Plan
 
-  `description`      `TEXT`          NOT NULL       ---                   What was actually
-                                                                          recorded
+`description`      `TEXT`          NOT NULL --- What was actually recorded
 
-  `action_type`      `VARCHAR(20)`   NOT NULL       ---                   `DID` or `AVOIDED`
+`action_type`      `VARCHAR(20)`   NOT NULL ---                   `DID` or `AVOIDED`
 
-  `occurred_at`      `TIMESTAMPTZ`   NOT NULL       ---                   When the recorded
-                                                                          execution/outcome
-                                                                          occurred
+`occurred_at`      `TIMESTAMPTZ`   NOT NULL --- When the recorded execution/outcome occurred
 
-  `remarks`          `TEXT`          NULL           `NULL`                Common/base
-                                                                          metadata
+`remarks`          `TEXT`          NULL           `NULL`                Common/base metadata
 
-  `created_at`       `TIMESTAMPTZ`   NOT NULL       `CURRENT_TIMESTAMP`   Creation timestamp
+`created_at`       `TIMESTAMPTZ`   NOT NULL       `CURRENT_TIMESTAMP`   Creation timestamp
 
-  `updated_at`       `TIMESTAMPTZ`   NOT NULL       `CURRENT_TIMESTAMP`   Last update
-                                                                          timestamp
+`updated_at`       `TIMESTAMPTZ`   NOT NULL       `CURRENT_TIMESTAMP`   Last update timestamp
   -------------------------------------------------------------------------------------------
 
 ## 7.3 Action Type
@@ -352,11 +318,10 @@ V1 uses a single:
 occurred_at
 ```
 
-The domain requires a meaningful timestamp for the recorded entry. V1
-does not persist a separate duration or execution interval.
+The domain requires a meaningful timestamp for the recorded entry. V1 does not persist a separate duration or execution
+interval.
 
-More advanced execution measurement can be introduced later if a
-concrete domain requirement emerges.
+More advanced execution measurement can be introduced later if a concrete domain requirement emerges.
 
 ------------------------------------------------------------------------
 
@@ -394,8 +359,7 @@ Action Entry
 (no Action Plan)
 ```
 
-This preserves the V1 requirement that Action Entry is an independent
-first-class record.
+This preserves the V1 requirement that Action Entry is an independent first-class record.
 
 ------------------------------------------------------------------------
 
@@ -415,11 +379,9 @@ Recommended behavior:
 ON DELETE SET NULL
 ```
 
-If an Action Plan is removed, the historical Action Entry should not be
-deleted with it.
+If an Action Plan is removed, the historical Action Entry should not be deleted with it.
 
-The Action Entry remains as an independent historical record, while its
-optional plan association is removed.
+The Action Entry remains as an independent historical record, while its optional plan association is removed.
 
 No cascading delete is used from Action Plan to Action Entry.
 
@@ -433,8 +395,7 @@ Both tables contain:
 user_id
 ```
 
-The database does not enforce a foreign key against the centralized User
-Management database.
+The database does not enforce a foreign key against the centralized User Management database.
 
 At the Execution Management database boundary:
 
@@ -447,13 +408,11 @@ are mandatory.
 
 The ownership model therefore remains explicit on both records.
 
-Cross-user relationships should not be created by application logic. An
-Action Entry associated with an Action Plan should belong to the same
-user context.
+Cross-user relationships should not be created by application logic. An Action Entry associated with an Action Plan
+should belong to the same user context.
 
-This invariant should be enforced at the application/service layer
-unless a future database architecture places the user identity in the
-same database.
+This invariant should be enforced at the application/service layer unless a future database architecture places the user
+identity in the same database.
 
 ------------------------------------------------------------------------
 
@@ -518,11 +477,11 @@ rather than PostgreSQL native enum types.
 
 Reasons:
 
--   simple schema;
--   easy migration;
--   explicit database validation;
--   avoids unnecessary database-level type coupling;
--   straightforward mapping from application enums later.
+- simple schema;
+- easy migration;
+- explicit database validation;
+- avoids unnecessary database-level type coupling;
+- straightforward mapping from application enums later.
 
 The controlled values remain part of the domain contract.
 
@@ -551,11 +510,9 @@ and the centralized user reference:
 user_id
 ```
 
-is also represented as `UUID`, assuming the common User Management
-system uses UUID identities.
+is also represented as `UUID`, assuming the common User Management system uses UUID identities.
 
-UUIDs provide globally unique identifiers that are suitable for a
-distributed multi-system architecture.
+UUIDs provide globally unique identifiers that are suitable for a distributed multi-system architecture.
 
 ------------------------------------------------------------------------
 
@@ -581,8 +538,7 @@ updated_at
 
 The database therefore stores timezone-aware timestamps.
 
-The application should consistently handle timestamps as instants rather
-than relying on server-local timezone behavior.
+The application should consistently handle timestamps as instants rather than relying on server-local timezone behavior.
 
 ------------------------------------------------------------------------
 
@@ -602,9 +558,9 @@ INDEX (user_id, execution_start_at)
 
 These support common queries such as:
 
--   plans belonging to a user;
--   active plans for a user;
--   plans ordered/filtered around an execution period.
+- plans belonging to a user;
+- active plans for a user;
+- plans ordered/filtered around an execution period.
 
 ## `action_entry`
 
@@ -616,8 +572,8 @@ INDEX (action_plan_id)
 
 These support:
 
--   a user's execution history;
--   entries associated with a specific Action Plan.
+- a user's execution history;
+- entries associated with a specific Action Plan.
 
 No speculative indexes are introduced in V1.
 
@@ -633,8 +589,8 @@ updated_at
 remarks
 ```
 
-Any additional standardized BaseEntity fields should be applied
-consistently according to the project's common persistence convention.
+Any additional standardized BaseEntity fields should be applied consistently according to the project's common
+persistence convention.
 
 They are not treated as additional Execution Management domain concepts.
 
@@ -662,8 +618,7 @@ quantity
 execution_result
 ```
 
-They should not be added unless a concrete domain requirement requires
-them.
+They should not be added unless a concrete domain requirement requires them.
 
 ------------------------------------------------------------------------
 
@@ -800,28 +755,24 @@ CREATE INDEX idx_action_entry_action_plan
 
 The database must preserve the following invariants:
 
-1.  Every Action Plan belongs to a user.
-2.  Every Action Entry belongs to a user.
-3.  An Action Plan has an intention type of `DO` or `AVOID`.
-4.  An Action Plan has one lifecycle status from the defined V1 set.
-5.  An Action Plan has an execution start boundary.
-6.  If an Action Plan has an execution end boundary, it cannot precede
-    the start.
-7.  Every Action Entry has a meaningful occurrence timestamp.
-8.  An Action Entry may exist without an Action Plan.
-9.  An Action Entry may reference at most one Action Plan.
-10. Deleting an Action Plan does not delete its historical Action
-    Entries.
-11. User identity is not duplicated inside the Execution Management
-    database.
+1. Every Action Plan belongs to a user.
+2. Every Action Entry belongs to a user.
+3. An Action Plan has an intention type of `DO` or `AVOID`.
+4. An Action Plan has one lifecycle status from the defined V1 set.
+5. An Action Plan has an execution start boundary.
+6. If an Action Plan has an execution end boundary, it cannot precede the start.
+7. Every Action Entry has a meaningful occurrence timestamp.
+8. An Action Entry may exist without an Action Plan.
+9. An Action Entry may reference at most one Action Plan.
+10. Deleting an Action Plan does not delete its historical Action Entries.
+11. User identity is not duplicated inside the Execution Management database.
 12. Purpose and other future-domain concepts are not persisted in V1.
 
 ------------------------------------------------------------------------
 
 # 21. Phase 2 Scope Boundary
 
-Phase 2 is considered complete when the database schema above is
-accepted.
+Phase 2 is considered complete when the database schema above is accepted.
 
 The following phases are intentionally outside this document:
 
@@ -839,8 +790,8 @@ Frontend
 External Integration
 ```
 
-The database design must remain the persistence foundation for the V1
-execution core without prematurely implementing future concepts.
+The database design must remain the persistence foundation for the V1 execution core without prematurely implementing
+future concepts.
 
 ------------------------------------------------------------------------
 
@@ -865,12 +816,10 @@ ACTION ENTRY
     = recorded reality
 ```
 
-The schema provides the minimum persistence structure required to
-represent these concepts, maintain their optional relationship, preserve
-ownership references, support temporal execution context, and maintain
-historical execution records.
+The schema provides the minimum persistence structure required to represent these concepts, maintain their optional
+relationship, preserve ownership references, support temporal execution context, and maintain historical execution
+records.
 
-The design intentionally avoids speculative tables and fields while
-leaving room for future expansion.
+The design intentionally avoids speculative tables and fields while leaving room for future expansion.
 
 **Phase 2 --- Database Design: Final V1 Baseline**

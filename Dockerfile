@@ -1,6 +1,7 @@
 FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /workspace
-COPY pom.xml mvnw .mvn/ ./
+COPY pom.xml mvnw ./
+COPY .mvn ./.mvn
 COPY src ./src
 RUN ./mvnw --batch-mode --no-transfer-progress -DskipTests package
 

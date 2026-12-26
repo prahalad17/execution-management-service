@@ -11,7 +11,9 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
-/** Maps standard scopes and Keycloak realm/client roles to Spring authorities. */
+/**
+ * Maps standard scopes and Keycloak realm/client roles to Spring authorities.
+ */
 public final class KeycloakJwtGrantedAuthoritiesConverter implements Converter<Jwt, Collection<GrantedAuthority>> {
 
     private final String clientId;

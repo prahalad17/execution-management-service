@@ -2,7 +2,8 @@ package com.base.util;
 
 public final class SanitizerUtil {
 
-    private SanitizerUtil() {}
+    private SanitizerUtil() {
+    }
 
     public static String clean(String value) {
         if (value == null) return null;

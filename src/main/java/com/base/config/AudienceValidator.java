@@ -7,7 +7,9 @@ import org.springframework.security.oauth2.jwt.Jwt;
 
 import java.util.List;
 
-/** Ensures a bearer token was issued for at least one audience accepted by this service. */
+/**
+ * Ensures a bearer token was issued for at least one audience accepted by this service.
+ */
 public final class AudienceValidator implements OAuth2TokenValidator<Jwt> {
 
     private final List<String> acceptedAudiences;

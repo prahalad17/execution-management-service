@@ -4,9 +4,8 @@
 
 **Document Status:** Finalized for V1\
 **Phase:** Phase 3 --- Entity Design\
-**Predecessors:** Phase 0 --- Conceptual Specification; Phase 1 ---
-Detailed Domain Specification; Phase 2 --- Database Design
-Specification\
+**Predecessors:** Phase 0 --- Conceptual Specification; Phase 1 --- Detailed Domain Specification; Phase 2 --- Database
+Design Specification\
 **Next Phase:** Phase 4 --- Repository / API / Service Design\
 **Scope:** Execution Management System V1
 
@@ -14,30 +13,27 @@ Specification\
 
 # 1. Purpose
 
-This document defines the production-level application/entity model for
-V1 of the Execution Management System.
+This document defines the production-level application/entity model for V1 of the Execution Management System.
 
 It translates the decisions established in:
 
-1.  Phase 0 --- Conceptual Specification
-2.  Phase 1 --- Detailed Domain Specification
-3.  Phase 2 --- Database Design Specification
+1. Phase 0 --- Conceptual Specification
+2. Phase 1 --- Detailed Domain Specification
+3. Phase 2 --- Database Design Specification
 
 into a Java/Spring Boot persistence model.
 
-This phase is intentionally concerned with **entity design**, not API
-contracts or service workflows.
+This phase is intentionally concerned with **entity design**, not API contracts or service workflows.
 
-The goal is not merely to create classes that map to database tables.
-The goal is to create entities that:
+The goal is not merely to create classes that map to database tables. The goal is to create entities that:
 
--   represent the finalized V1 domain correctly;
--   map cleanly to the PostgreSQL schema;
--   prevent obviously invalid state through controlled construction;
--   preserve domain invariants;
--   avoid unrestricted mutation;
--   remain simple enough for V1;
--   provide a stable foundation for the next application layer.
+- represent the finalized V1 domain correctly;
+- map cleanly to the PostgreSQL schema;
+- prevent obviously invalid state through controlled construction;
+- preserve domain invariants;
+- avoid unrestricted mutation;
+- remain simple enough for V1;
+- provide a stable foundation for the next application layer.
 
 ------------------------------------------------------------------------
 
@@ -95,18 +91,18 @@ No additional domain entities are introduced in V1.
 
 In particular, V1 does not introduce:
 
--   User
--   Purpose
--   Goal
--   Habit
--   Project
--   Schedule
--   Recurrence
--   Priority
--   Frequency
--   Duration
--   Quantity
--   ExecutionResult
+- User
+- Purpose
+- Goal
+- Habit
+- Project
+- Schedule
+- Recurrence
+- Priority
+- Frequency
+- Duration
+- Quantity
+- ExecutionResult
 
 These remain outside the V1 entity boundary.
 
@@ -116,20 +112,20 @@ These remain outside the V1 entity boundary.
 
 The entity design assumes:
 
--   Java
--   Spring Boot
--   Spring Data JPA
--   Hibernate
--   PostgreSQL
+- Java
+- Spring Boot
+- Spring Data JPA
+- Hibernate
+- PostgreSQL
 
 Database mappings established in Phase 2 remain authoritative.
 
-  Database          Java
+Database Java
   ----------------- -------------
-  UUID              `UUID`
-  TEXT              `String`
-  VARCHAR + CHECK   Java `enum`
-  TIMESTAMPTZ       `Instant`
+UUID              `UUID`
+TEXT              `String`
+VARCHAR + CHECK Java `enum`
+TIMESTAMPTZ       `Instant`
 
 Enums are persisted using:
 
@@ -139,8 +135,7 @@ Enums are persisted using:
 
 PostgreSQL `TIMESTAMPTZ` values are represented using Java `Instant`.
 
-The application treats these timestamps as instants rather than
-server-local times.
+The application treats these timestamps as instants rather than server-local times.
 
 ------------------------------------------------------------------------
 
@@ -148,17 +143,15 @@ server-local times.
 
 ## 5.1 Purpose
 
-`BaseEntity` contains persistence fields that are common to both domain
-entities.
+`BaseEntity` contains persistence fields that are common to both domain entities.
 
 V1 common fields:
 
--   `remarks`
--   `createdAt`
--   `updatedAt`
+- `remarks`
+- `createdAt`
+- `updatedAt`
 
-These are persistence/audit concerns rather than separate domain
-concepts.
+These are persistence/audit concerns rather than separate domain concepts.
 
 ## 5.2 Base Entity Design
 
@@ -206,8 +199,7 @@ public abstract class BaseEntity {
 }
 ```
 
-The exact auditing configuration will be completed in application
-configuration.
+The exact auditing configuration will be completed in application configuration.
 
 ## 5.3 `userId` Is Not in BaseEntity
 
@@ -215,9 +207,9 @@ configuration.
 
 Reason:
 
--   ownership is meaningful domain state;
--   both Action Plan and Action Entry independently belong to a user;
--   user ownership is not merely a generic audit field.
+- ownership is meaningful domain state;
+- both Action Plan and Action Entry independently belong to a user;
+- user ownership is not merely a generic audit field.
 
 Therefore:
 
@@ -353,8 +345,7 @@ OR
 executionEndAt >= executionStartAt
 ```
 
-This invariant exists both in the database and entity/application
-validation.
+This invariant exists both in the database and entity/application validation.
 
 ## 7.6 Initial Status
 
@@ -372,8 +363,7 @@ This prevents creation of arbitrary lifecycle state.
 
 # 8. ActionPlan Construction
 
-The entity should not expose an unrestricted public no-argument
-constructor.
+The entity should not expose an unrestricted public no-argument constructor.
 
 JPA requires a no-argument constructor, but it should be:
 
@@ -383,8 +373,7 @@ protected ActionPlan() {
 }
 ```
 
-Normal application code should create the entity through a controlled
-creation method.
+Normal application code should create the entity through a controlled creation method.
 
 Recommended:
 
@@ -497,8 +486,7 @@ setCreatedAt(...)
 setUpdatedAt(...)
 ```
 
-The entity should expose meaningful operations only when a business
-operation has been finalized.
+The entity should expose meaningful operations only when a business operation has been finalized.
 
 Potential lifecycle methods include:
 
@@ -508,11 +496,9 @@ markMissed()
 cancel()
 ```
 
-However, the exact status transition matrix belongs to the
-service/business layer design in the next phase.
+However, the exact status transition matrix belongs to the service/business layer design in the next phase.
 
-Phase 3 therefore establishes the entity boundary without prematurely
-inventing lifecycle rules.
+Phase 3 therefore establishes the entity boundary without prematurely inventing lifecycle rules.
 
 ------------------------------------------------------------------------
 
@@ -668,11 +654,10 @@ Entries for a plan can be retrieved using a repository query such as:
 List<ActionEntry> findByActionPlanId(UUID actionPlanId);
 ```
 
-This keeps the V1 entity model simpler and avoids unnecessary
-bidirectional relationship management.
+This keeps the V1 entity model simpler and avoids unnecessary bidirectional relationship management.
 
-The conceptual hierarchy is preserved by the database foreign key;
-bidirectional object navigation is not required to express it.
+The conceptual hierarchy is preserved by the database foreign key; bidirectional object navigation is not required to
+express it.
 
 ------------------------------------------------------------------------
 
@@ -691,8 +676,7 @@ Action Entry
 
 This is a fundamental V1 requirement.
 
-The user must not be forced to create an Action Plan merely to record
-something that happened.
+The user must not be forced to create an Action Plan merely to record something that happened.
 
 ------------------------------------------------------------------------
 
@@ -730,8 +714,7 @@ AVOIDED
 occurredAt != null
 ```
 
-The Action Entry must contain a meaningful execution/occurrence
-timestamp.
+The Action Entry must contain a meaningful execution/occurrence timestamp.
 
 ## 16.5 Action Plan Is Optional
 
@@ -741,8 +724,7 @@ actionPlan == null
 
 is valid.
 
-If an Action Plan is supplied, it must be a valid persisted/domain
-Action Plan.
+If an Action Plan is supplied, it must be a valid persisted/domain Action Plan.
 
 ------------------------------------------------------------------------
 
@@ -818,8 +800,7 @@ because an Action Entry is intentionally independent.
 
 # 19. Cross-Entity Ownership
 
-A subtle but important rule exists when an Action Entry references an
-Action Plan.
+A subtle but important rule exists when an Action Entry references an Action Plan.
 
 Both entities contain:
 
@@ -837,13 +818,13 @@ ActionPlan.userId
 
 must hold when the relationship is established.
 
-However, this is a **cross-entity/application business invariant**, not
-an intrinsic structural invariant of `ActionEntry`.
+However, this is a **cross-entity/application business invariant**, not an intrinsic structural invariant of
+`ActionEntry`.
 
 Therefore it should be enforced in the service layer.
 
-The entity should not be responsible for resolving external user
-identity or enforcing repository-level ownership relationships.
+The entity should not be responsible for resolving external user identity or enforcing repository-level ownership
+relationships.
 
 Example service responsibility:
 
@@ -857,8 +838,7 @@ Referenced ActionPlan.userId
 must match
 ```
 
-A cross-user Action Entry → Action Plan association must never be
-allowed.
+A cross-user Action Entry → Action Plan association must never be allowed.
 
 ------------------------------------------------------------------------
 
@@ -915,11 +895,9 @@ actionPlan
 
 The reason is not to make the entities artificially immutable.
 
-The reason is to prevent arbitrary state transitions from bypassing
-domain/application rules.
+The reason is to prevent arbitrary state transitions from bypassing domain/application rules.
 
-Meaningful mutation methods may be introduced where the next phase
-establishes a valid business operation.
+Meaningful mutation methods may be introduced where the next phase establishes a valid business operation.
 
 For example:
 
@@ -962,16 +940,14 @@ ActionPlan.builder()
 
 Reasons:
 
-1.  Creation intent is explicit.
-2.  Required fields are obvious.
-3.  Initial lifecycle state can be controlled internally.
-4.  Invalid combinations are harder to construct.
-5.  No caller should supply system-managed fields such as status/audit
-    timestamps.
-6.  V1 does not need additional builder abstraction.
+1. Creation intent is explicit.
+2. Required fields are obvious.
+3. Initial lifecycle state can be controlled internally.
+4. Invalid combinations are harder to construct.
+5. No caller should supply system-managed fields such as status/audit timestamps.
+6. V1 does not need additional builder abstraction.
 
-A builder can be introduced later if object construction becomes
-genuinely complex.
+A builder can be introduced later if object construction becomes genuinely complex.
 
 ------------------------------------------------------------------------
 
@@ -993,8 +969,7 @@ protected ActionEntry() {
 }
 ```
 
-These constructors are persistence mechanisms, not normal application
-creation paths.
+These constructors are persistence mechanisms, not normal application creation paths.
 
 They should not be public merely for convenience.
 
@@ -1059,8 +1034,7 @@ with:
 ON DELETE SET NULL
 ```
 
-Therefore deleting an Action Plan does not delete historical Action
-Entries.
+Therefore deleting an Action Plan does not delete historical Action Entries.
 
 Instead:
 
@@ -1072,19 +1046,16 @@ ActionEntry remains
 actionPlan = null
 ```
 
-This is important because Action Entry represents historical reality and
-should not disappear merely because its associated intention was
-removed.
+This is important because Action Entry represents historical reality and should not disappear merely because its
+associated intention was removed.
 
-The entity model must therefore tolerate an Action Entry whose Action
-Plan is absent.
+The entity model must therefore tolerate an Action Entry whose Action Plan is absent.
 
 ------------------------------------------------------------------------
 
 # 26. Entity Equality
 
-V1 should not introduce custom business equality based on mutable fields
-such as:
+V1 should not introduce custom business equality based on mutable fields such as:
 
 ``` text
 description
@@ -1097,9 +1068,8 @@ Entities are identity-based persistence objects.
 
 The UUID identity should be the basis for persistence identity.
 
-A final `equals/hashCode` strategy should be implemented carefully
-according to the project's JPA/Hibernate conventions rather than
-generated blindly by Lombok.
+A final `equals/hashCode` strategy should be implemented carefully according to the project's JPA/Hibernate conventions
+rather than generated blindly by Lombok.
 
 Do not use all entity fields in `equals/hashCode`.
 
@@ -1107,8 +1077,7 @@ Do not use all entity fields in `equals/hashCode`.
 
 # 27. Lombok Policy
 
-Lombok may be used selectively, but it must not undermine entity
-invariants.
+Lombok may be used selectively, but it must not undermine entity invariants.
 
 Avoid blindly applying:
 
@@ -1124,13 +1093,12 @@ to JPA entities.
 
 In particular:
 
--   no unrestricted setters;
--   no public all-arguments constructor;
--   no public JPA constructor;
--   no builder that exposes system-managed fields.
+- no unrestricted setters;
+- no public all-arguments constructor;
+- no public JPA constructor;
+- no builder that exposes system-managed fields.
 
-Explicit constructors and methods are preferred where they communicate
-domain intent.
+Explicit constructors and methods are preferred where they communicate domain intent.
 
 ------------------------------------------------------------------------
 
@@ -1253,23 +1221,22 @@ Repository
 
 The following are intentionally deferred to Phase 4:
 
--   REST endpoints
--   request DTOs
--   response DTOs
--   repository methods
--   service methods
--   transaction boundaries
--   authorization flow
--   status transition matrix
--   fulfillment evaluation
--   missed-plan automation
--   API error model
--   external Action Plan creation contract
--   pagination/filtering/search APIs
--   controller design
+- REST endpoints
+- request DTOs
+- response DTOs
+- repository methods
+- service methods
+- transaction boundaries
+- authorization flow
+- status transition matrix
+- fulfillment evaluation
+- missed-plan automation
+- API error model
+- external Action Plan creation contract
+- pagination/filtering/search APIs
+- controller design
 
-These are application/service concerns rather than entity-definition
-concerns.
+These are application/service concerns rather than entity-definition concerns.
 
 ------------------------------------------------------------------------
 
@@ -1363,14 +1330,14 @@ The reverse `List<ActionEntry>` relationship is intentionally omitted.
 
 The entities are production-oriented through:
 
--   controlled creation;
--   intrinsic invariant protection;
--   restricted mutation;
--   correct JPA construction;
--   explicit persistence mappings;
--   proper temporal types;
--   optional relationship semantics;
--   separation of entity validation from service/business rules.
+- controlled creation;
+- intrinsic invariant protection;
+- restricted mutation;
+- correct JPA construction;
+- explicit persistence mappings;
+- proper temporal types;
+- optional relationship semantics;
+- separation of entity validation from service/business rules.
 
 No additional V1 abstraction is justified at this stage.
 
@@ -1384,8 +1351,7 @@ Phase 1 established the V1 domain model.
 
 Phase 2 translated that model into PostgreSQL persistence design.
 
-Phase 3 now translates the persistence model into production-oriented
-Java entities.
+Phase 3 now translates the persistence model into production-oriented Java entities.
 
 The resulting sequence is:
 
@@ -1408,6 +1374,5 @@ Repository / API / Service Design
 
 **Phase 3 status: FINALIZED FOR V1.**
 
-The next phase can proceed without reopening the conceptual, domain,
-database, or entity decisions unless implementation exposes a genuine
-inconsistency.
+The next phase can proceed without reopening the conceptual, domain, database, or entity decisions unless implementation
+exposes a genuine inconsistency.

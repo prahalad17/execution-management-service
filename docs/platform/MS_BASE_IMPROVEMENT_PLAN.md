@@ -1,13 +1,16 @@
 # MS Base Improvement Plan
 
-This plan follows the audit in [`MS_BASE_AUDIT_REPORT.md`](MS_BASE_AUDIT_REPORT.md). Each phase has a small scope and an independent verification gate. It does not create EMS domain entities or business behavior. No implementation is included in this document.
+This plan follows the audit in [`MS_BASE_AUDIT_REPORT.md`](MS_BASE_AUDIT_REPORT.md). Each phase has a small scope and an
+independent verification gate. It does not create EMS domain entities or business behavior. No implementation is
+included in this document.
 
 ## Phase 0 — Confirm baseline and decisions
 
 **Scope**
 
 - Record current working-tree state (including the pre-existing `mvnw.cmd` modification) before implementation.
-- Agree supported Java/Spring Boot line, database, API envelope, error-code format, security claim mapping, and production actuator policy.
+- Agree supported Java/Spring Boot line, database, API envelope, error-code format, security claim mapping, and
+  production actuator policy.
 - Decide whether `INACTIVE` is enough or whether soft delete is needed; decide if historical audit is required.
 
 **Verify independently**
@@ -21,7 +24,8 @@ This plan follows the audit in [`MS_BASE_AUDIT_REPORT.md`](MS_BASE_AUDIT_REPORT.
 
 - Consolidate duplicate not-found exception types and remove/repurpose the unused error DTO.
 - Define stable error codes, UTC time, request ID, and optional validation field errors.
-- Map validation, unreadable JSON, type conversion, missing parameter, missing resource, method/media errors, business errors, integrity conflicts, and unexpected errors to correct statuses.
+- Map validation, unreadable JSON, type conversion, missing parameter, missing resource, method/media errors, business
+  errors, integrity conflicts, and unexpected errors to correct statuses.
 - Add Security `AuthenticationEntryPoint` and `AccessDeniedHandler` with the same safe schema.
 
 **Verify independently**
@@ -85,7 +89,8 @@ This plan follows the audit in [`MS_BASE_AUDIT_REPORT.md`](MS_BASE_AUDIT_REPORT.
 
 - Validate required prod settings with clear startup failures and constrain production DDL policy.
 - Deduplicate common profile settings where it improves clarity without changing behavior.
-- Move H2 to test scope unless runtime use is confirmed; remove unused MapStruct/other dependencies only after service convention decision.
+- Move H2 to test scope unless runtime use is confirmed; remove unused MapStruct/other dependencies only after service
+  convention decision.
 - Pin/document Java toolchain and supported Boot/springdoc pairing.
 - Document secret injection requirements and local `.env` limitations.
 
@@ -100,7 +105,8 @@ This plan follows the audit in [`MS_BASE_AUDIT_REPORT.md`](MS_BASE_AUDIT_REPORT.
 **Scope**
 
 - Define sensitive-data masking and safe logging rules; preserve request ID MDC cleanup.
-- Remove unused Logback property and decide whether structured JSON, trace IDs, and metrics are required by the target platform.
+- Remove unused Logback property and decide whether structured JSON, trace IDs, and metrics are required by the target
+  platform.
 - Align `/actuator/info` and health access rules with endpoint exposure.
 - Use liveness/readiness-specific container/orchestrator probes and verify graceful shutdown.
 
@@ -131,7 +137,8 @@ This plan follows the audit in [`MS_BASE_AUDIT_REPORT.md`](MS_BASE_AUDIT_REPORT.
 **Scope**
 
 - Retain Maven `verify`; add MySQL migration/repository integration job if selected.
-- Add container build and scan, scheduled dependency scanning, action SHA pinning, or SBOM/provenance only according to release policy.
+- Add container build and scan, scheduled dependency scanning, action SHA pinning, or SBOM/provenance only according to
+  release policy.
 - Add required security, auditing, CORS, error, and utility tests from the audit before approving the template.
 
 **Verify independently**
@@ -144,7 +151,8 @@ This plan follows the audit in [`MS_BASE_AUDIT_REPORT.md`](MS_BASE_AUDIT_REPORT.
 
 **Scope**
 
-- Rename artifact, application name, package, OpenAPI metadata, Docker/Compose names, and documentation placeholders when creating a service-specific copy.
+- Rename artifact, application name, package, OpenAPI metadata, Docker/Compose names, and documentation placeholders
+  when creating a service-specific copy.
 - Document the service customization checklist and keep shared platform code limited to stable cross-service behavior.
 - Do not add EMS business entities or lifecycle behavior as part of MS Base hardening.
 
@@ -156,8 +164,13 @@ This plan follows the audit in [`MS_BASE_AUDIT_REPORT.md`](MS_BASE_AUDIT_REPORT.
 
 ## Suggested sequencing
 
-Phases 0–3 address API and security boundary behavior first. Phases 4–6 establish persistence and runtime policies. Phases 7–8 validate packaging and continuous checks. Phase 9 is applied when a concrete service is derived from the base. Phases may be split into separate pull requests; each phase has an explicit verification gate so its changes can be reviewed independently.
+Phases 0–3 address API and security boundary behavior first. Phases 4–6 establish persistence and runtime policies.
+Phases 7–8 validate packaging and continuous checks. Phase 9 is applied when a concrete service is derived from the
+base. Phases may be split into separate pull requests; each phase has an explicit verification gate so its changes can
+be reviewed independently.
 
 ## Approval boundary
 
-This plan is a proposal only. Implementation should begin only after review of the audit and resolution of the open decisions listed in the report, especially Keycloak claim/authorization conventions, API/error contract, ID/database support, status/history requirements, and deployment platform expectations.
+This plan is a proposal only. Implementation should begin only after review of the audit and resolution of the open
+decisions listed in the report, especially Keycloak claim/authorization conventions, API/error contract, ID/database
+support, status/history requirements, and deployment platform expectations.

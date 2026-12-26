@@ -15,11 +15,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.JwtDecoders;
-import org.springframework.security.oauth2.jwt.JwtValidators;
-import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -57,10 +53,27 @@ public class SecurityConfig {
         this.accessDeniedHandler = accessDeniedHandler;
     }
 
+    static List<String> parseAudiences(String audiences) {
+        if (audiences == null || audiences.isBlank()) return List.of();
+        return Arrays.stream(audiences.split(","))
+                .map(String::trim)
+                .filter(value -> !value.isEmpty())
+                .toList();
+    }
+
+    static List<String> requireAudiences(String audiences) {
+        List<String> acceptedAudiences = parseAudiences(audiences);
+        if (acceptedAudiences.isEmpty()) {
+            throw new IllegalStateException("OAUTH2_AUDIENCES must contain at least one non-empty audience");
+        }
+        return acceptedAudiences;
+    }
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .cors(cors -> {})
+                .cors(cors -> {
+                })
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(exceptions -> exceptions
@@ -108,7 +121,9 @@ public class SecurityConfig {
     @Bean
     public JwtDecoder jwtDecoder() {
         if (issuerUri == null || issuerUri.isBlank()) {
-            return token -> { throw new IllegalStateException("Configure security.oauth2.issuer-uri to enable JWT validation"); };
+            return token -> {
+                throw new IllegalStateException("Configure security.oauth2.issuer-uri to enable JWT validation");
+            };
         }
         List<String> acceptedAudiences = requireAudiences(audiences);
         NimbusJwtDecoder decoder = jwkSetUri == null || jwkSetUri.isBlank()
@@ -126,21 +141,5 @@ public class SecurityConfig {
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(new KeycloakJwtGrantedAuthoritiesConverter(keycloakClientId));
         return converter;
-    }
-
-    static List<String> parseAudiences(String audiences) {
-        if (audiences == null || audiences.isBlank()) return List.of();
-        return Arrays.stream(audiences.split(","))
-                .map(String::trim)
-                .filter(value -> !value.isEmpty())
-                .toList();
-    }
-
-    static List<String> requireAudiences(String audiences) {
-        List<String> acceptedAudiences = parseAudiences(audiences);
-        if (acceptedAudiences.isEmpty()) {
-            throw new IllegalStateException("OAUTH2_AUDIENCES must contain at least one non-empty audience");
-        }
-        return acceptedAudiences;
     }
 }

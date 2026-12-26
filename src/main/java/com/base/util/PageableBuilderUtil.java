@@ -1,18 +1,19 @@
 package com.base.util;
 
-import com.base.common.dto.request.SearchRequestDto;
-import com.base.common.dto.request.SortCriteria;
+import com.base.dto.request.SearchRequestDto;
+import com.base.dto.request.SortCriteria;
 import com.base.exception.BadRequestException;
 import org.springframework.data.domain.*;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.HashSet;
 
 
 public final class PageableBuilderUtil {
-    private PageableBuilderUtil() {}
+    private PageableBuilderUtil() {
+    }
 
 
     public static Pageable build(SearchRequestDto request, Set<String> allowedSortFields) {

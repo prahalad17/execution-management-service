@@ -1,8 +1,8 @@
 package com.base.util;
 
-import com.base.common.dto.request.FilterCriteria;
-import com.base.common.dto.request.FilterOperator;
-import com.base.common.dto.request.SearchRequestDto;
+import com.base.dto.request.FilterCriteria;
+import com.base.dto.request.FilterOperator;
+import com.base.dto.request.SearchRequestDto;
 import com.base.exception.BadRequestException;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;

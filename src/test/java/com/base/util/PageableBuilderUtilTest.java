@@ -1,8 +1,8 @@
 package com.base.util;
 
-import com.base.common.dto.request.SearchRequestDto;
-import com.base.common.dto.request.SortCriteria;
-import com.base.common.dto.request.SortDirection;
+import com.base.dto.request.SearchRequestDto;
+import com.base.dto.request.SortCriteria;
+import com.base.dto.request.SortDirection;
 import com.base.exception.BadRequestException;
 import org.junit.jupiter.api.Test;
 

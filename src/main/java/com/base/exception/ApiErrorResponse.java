@@ -4,13 +4,15 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.slf4j.MDC;
+import org.springframework.http.HttpStatus;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import org.springframework.http.HttpStatus;
 
-/** Stable, machine-readable error contract shared by MVC and Spring Security. */
+/**
+ * Stable, machine-readable error contract shared by MVC and Spring Security.
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

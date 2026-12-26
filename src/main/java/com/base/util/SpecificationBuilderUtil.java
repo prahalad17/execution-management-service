@@ -1,8 +1,8 @@
 package com.base.util;
 
-import com.base.common.dto.request.FilterCriteria;
-import com.base.common.dto.request.FilterOperator;
-import com.base.common.dto.request.SearchRequestDto;
+import com.base.dto.request.FilterCriteria;
+import com.base.dto.request.FilterOperator;
+import com.base.dto.request.SearchRequestDto;
 import com.base.exception.BadRequestException;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Predicate;
@@ -17,6 +17,7 @@ public final class SpecificationBuilderUtil {
     private SpecificationBuilderUtil() {
     }
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public static <T> Specification<T> build(SearchRequestDto request, Set<String> allowedFilterFields) {
         if (request == null) throw new BadRequestException("Search request is required");
         if (allowedFilterFields == null) throw new BadRequestException("Filter field allowlist is required");
@@ -35,7 +36,8 @@ public final class SpecificationBuilderUtil {
                 if (operator == null || value == null) {
                     throw new BadRequestException("Filter operator and value are required");
                 }
-                if (value instanceof String text && text.length() > 256) throw new BadRequestException("Filter value is too long");
+                if (value instanceof String text && text.length() > 256)
+                    throw new BadRequestException("Filter value is too long");
                 Path<?> path = root.get(field);
                 Class<?> fieldType = path.getJavaType();
                 if (operator == FilterOperator.LIKE && !CharSequence.class.isAssignableFrom(fieldType)) {
@@ -45,8 +47,10 @@ public final class SpecificationBuilderUtil {
                 switch (operator) {
                     case EQUALS -> predicates.add(criteriaBuilder.equal(path, requireType(fieldType, value)));
                     case NOT_EQUALS -> predicates.add(criteriaBuilder.notEqual(path, requireType(fieldType, value)));
-                    case GREATER_THAN -> predicates.add(criteriaBuilder.greaterThan(path.as(Comparable.class), requireComparable(fieldType, value)));
-                    case LESS_THAN -> predicates.add(criteriaBuilder.lessThan(path.as(Comparable.class), requireComparable(fieldType, value)));
+                    case GREATER_THAN ->
+                            predicates.add(criteriaBuilder.greaterThan(path.as(Comparable.class), requireComparable(fieldType, value)));
+                    case LESS_THAN ->
+                            predicates.add(criteriaBuilder.lessThan(path.as(Comparable.class), requireComparable(fieldType, value)));
                     case LIKE -> {
                         String text = value.toString().toLowerCase(java.util.Locale.ROOT)
                                 .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
